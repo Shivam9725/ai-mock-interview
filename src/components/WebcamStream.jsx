@@ -3,6 +3,7 @@ import { Video, VideoOff, Camera, AlertCircle, RefreshCw } from 'lucide-react';
 
 export default function WebcamStream({ onStatusChange }) {
   const videoRef = useRef(null);
+  const streamRef = useRef(null);
   const [stream, setStream] = useState(null);
   const [permissionError, setPermissionError] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -15,8 +16,8 @@ export default function WebcamStream({ onStatusChange }) {
 
     try {
       // Clean up existing tracks first if any
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
       }
 
       // Request both video and audio
@@ -26,6 +27,7 @@ export default function WebcamStream({ onStatusChange }) {
       });
 
       setStream(mediaStream);
+      streamRef.current = mediaStream;
       
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
@@ -46,11 +48,18 @@ export default function WebcamStream({ onStatusChange }) {
 
     // Clean up tracks on unmount (extremely important to stop webcam usage indicator in browser)
     return () => {
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
       }
     };
   }, []);
+
+  // Handle video element source assignment whenever stream or loading state changes
+  useEffect(() => {
+    if (videoRef.current && stream) {
+      videoRef.current.srcObject = stream;
+    }
+  }, [stream, loading]);
 
   return (
     <div className={`webcam-card ${permissionError ? 'error' : ''}`}>
