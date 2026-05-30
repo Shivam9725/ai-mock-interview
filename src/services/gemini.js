@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 // Retrieve stored API Key
 export const getApiKey = () => {
-  return localStorage.getItem('gemini_api_key') || '';
+  return localStorage.getItem('gemini_api_key') || import.meta.env.VITE_GEMINI_API_KEY || '';
 };
 
 // Save API Key
